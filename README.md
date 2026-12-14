@@ -326,6 +326,10 @@ the alignment padding and checksum that the boot ROM expects. Python is only
 needed for this optional development step, and no vendor binary or ROM dump is
 used as input.
 
+An optional [MT7921 PCIe experiment](docs/mt7921-pcie.md) includes a separate
+RAM program and Linux stream reader. The reader consumes payloads from a
+companion driver. The library continues to discover USB devices only.
+
 ## License
 
 The original library, RF code, examples and firmware are licensed under
