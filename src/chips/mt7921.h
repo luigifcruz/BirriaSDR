@@ -104,4 +104,6 @@ int mt_prepare(birriasdr_dev_t *dev, uint32_t packets);
 int mt_start(birriasdr_dev_t *dev);
 int mt_stop(birriasdr_dev_t *dev);
 int mt_status(birriasdr_dev_t *dev, uint32_t words[16]);
+/* RX aggregation size limit in KiB for a complex sample rate. */
+uint32_t mt_rx_aggregation_kib(uint32_t rate);
 #endif

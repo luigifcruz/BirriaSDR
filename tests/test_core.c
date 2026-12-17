@@ -203,6 +203,18 @@ static void test_all_sample_values(void)
     }
 }
 
+/* 40/80 MSps aggregate up to the 30-event packet limit; packed rates keep 32 KiB.
+ * The register field is eight bits of KiB. */
+static void test_rx_aggregation(void)
+{
+    CHECK(mt_rx_aggregation_kib(10000000) == 32);
+    CHECK(mt_rx_aggregation_kib(20000000) == 32);
+    CHECK(mt_rx_aggregation_kib(40000000) == 240);
+    CHECK(mt_rx_aggregation_kib(80000000) == 240);
+    CHECK(mt_rx_aggregation_kib(80000000) <= 255);
+    CHECK(30u * BS_FRAME_BYTES <= mt_rx_aggregation_kib(80000000) * 1024u + BS_FRAME_BYTES);
+}
+
 /* Verify the embedded original image's PDA trailer, independently of USB ROM. */
 static void test_image(void)
 {
@@ -316,6 +328,7 @@ int main(void)
     test_events();
     test_all_sample_values();
     test_image();
+    test_rx_aggregation();
     test_api();
     puts("core tests passed");
     return 0;
