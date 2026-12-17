@@ -261,6 +261,23 @@ static int download_original_program(birriasdr_dev_t *dev)
     return value == 1 ? 0 : BIRRIASDR_ERROR_STATE;
 }
 
+/* USB throughput at 40 and 80 MSps is bounded by a fixed cost of about 3 us
+ * per aggregated USB transfer on top of a link rate of about 327 MB/s (the
+ * sample endpoint advertises no SuperSpeed burst). 80 MSps needs 321.9 MB/s
+ * with event headers. With 32 KiB aggregates (four events) a measured MT7921AU
+ * dongle reached only about 317 MB/s and overran the 0.8192 ms ICAP ring every
+ * 55 to 70 ms on two AMD xHCI controllers. Larger host transfers or deeper
+ * queues did not help; the host always had transfers queued. 240 KiB lets the
+ * device aggregate up to the 30-event packet limit (247,200 bytes), which ran
+ * 80 MSps for 60 s without a gap. The packed 10 and 20 MSps formats fail
+ * framing with large aggregates, and they need only half the bandwidth, so
+ * they keep the original 32 KiB.
+ */
+uint32_t mt_rx_aggregation_kib(uint32_t rate)
+{
+    return rate >= 40000000u ? 240u : 32u;
+}
+
 /* Reset -> ROM transport -> original program -> ICAP/RF/gain. The program waits
  * at its GO gate throughout host configuration. USB aggregation combines several
  * framed DMA packets per transfer; it does not change sample packing or rate.
@@ -290,7 +307,8 @@ static int prepare_once(birriasdr_dev_t *dev, uint32_t packets)
     BS_TRY(mt_configure_rf(dev));
     dev->stats.stage = BIRRIASDR_STAGE_GAIN;
     BS_TRY(mt_apply_gain(dev));
-    BS_TRY(bs_update32(dev, BS_MMIO, 0x74000018, 0xffff, (1u << 21) | (32u << 8) | 100));
+    BS_TRY(bs_update32(dev, BS_MMIO, 0x74000018, 0xffff,
+                       (1u << 21) | (mt_rx_aggregation_kib(dev->rate) << 8) | 100));
     BS_TRY(bs_update32(dev, BS_MMIO, 0x7400000c, 0xff, 30));
     dev->stats.stage = BIRRIASDR_STAGE_RF;
     return mt_configure_filter(dev);
