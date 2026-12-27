@@ -38,6 +38,7 @@ const char *birriasdr_strerror(int error)
     case BIRRIASDR_ERROR_PROTOCOL: return "invalid, missing, or stale stream data";
     case BIRRIASDR_ERROR_OVERRUN: return "capture continuity lost to device or host queue overrun";
     case BIRRIASDR_ERROR_STATE: return "unexpected hardware or receiver state";
+    case BIRRIASDR_ERROR_USB_SPEED: return "USB 3 link required: device is connected at a lower speed";
     default: return "unknown library error";
     }
 }

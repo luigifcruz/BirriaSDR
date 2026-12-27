@@ -10,6 +10,13 @@
 
 #define CHECK(test) do { if (!(test)) { fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #test); exit(1); } } while (0)
 
+/* Every public error needs its own message, or users see "unknown". */
+static void test_error_messages(void)
+{
+    for (int error = BIRRIASDR_ERROR_USB_SPEED; error < 0; ++error)
+        CHECK(strcmp(birriasdr_strerror(error), birriasdr_strerror(1)));
+}
+
 /* Count parser deliveries without depending on DSP or external USB hardware. */
 static int payload(void *context, const uint8_t *raw)
 {
@@ -309,6 +316,7 @@ static void test_api(void)
 /* Tests deliberately run without a dongle, root privileges or vendor firmware. */
 int main(void)
 {
+    test_error_messages();
     test_framing();
     test_gap_events();
     test_samples();

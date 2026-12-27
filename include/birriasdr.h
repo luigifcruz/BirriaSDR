@@ -31,7 +31,8 @@ enum birriasdr_error {
     BIRRIASDR_ERROR_COLD_BOOT = -9,
     BIRRIASDR_ERROR_PROTOCOL = -10,
     BIRRIASDR_ERROR_OVERRUN = -11,
-    BIRRIASDR_ERROR_STATE = -12
+    BIRRIASDR_ERROR_STATE = -12,
+    BIRRIASDR_ERROR_USB_SPEED = -13
 };
 
 enum birriasdr_chipset {
