@@ -225,7 +225,7 @@ static int claim_device(birriasdr_dev_t *dev, libusb_device *usb, const struct b
     if (!id->qualified || !(id->backend->capabilities & BIRRIASDR_CAP_RX))
         return BIRRIASDR_ERROR_UNSUPPORTED;
     if (libusb_get_device_speed(usb) < LIBUSB_SPEED_SUPER)
-        return BIRRIASDR_ERROR_UNSUPPORTED;
+        return BIRRIASDR_ERROR_USB_SPEED;
     dev->backend = id->backend;
     dev->min_frequency = id->min_frequency;
     dev->max_frequency = id->max_frequency;
